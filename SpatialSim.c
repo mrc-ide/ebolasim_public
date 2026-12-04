@@ -452,7 +452,8 @@ int main(int argc,char *argv[])
 	{
 		for (i = 0; (i < P.NR); i++)
 		{
-			P.RelVaccSuscDist[i] = ranf() * (P.VaccSuscMax - P.VaccSuscMin) + P.VaccSuscMin;
+			P.RelVaccSuscDist[i] = floor(ranf() / 0.25) * 0.2 + P.VaccSuscMin;
+			//P.RelVaccSuscDist[i] = ranf() * (P.VaccSuscMax - P.VaccSuscMin) + P.VaccSuscMin;
 		}
 	}
 	if (P.DoStopSimDC)

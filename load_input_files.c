@@ -1584,6 +1584,7 @@ void ReadParams(char* ParamFile, char* PreParamFile)
 		if (!GetInputParameter2(dat, dat2, "Number of detected cases to reach", "%i", (void*)&(P.MaxDetCaseStopSim), 1, 1, 0)) P.MaxDetCaseStopSim = 1e9;
 		if (!GetInputParameter2(dat, dat2, "Number of days to project on by", "%i", (void*)&(P.NumDaysProject), 1, 1, 0)) P.NumDaysProject = 0;
 		if (!GetInputParameter2(dat, dat2, "Post calibration delay to intervention change", "%i", (void*)&(P.NumDaysPostCalChange), 1, 1, 0)) P.NumDaysPostCalChange = 0;
+		if (!GetInputParameter2(dat, dat2, "Number of days taken to improve interventions", "%i", (void*)&(P.ChangeLength), 1, 1, 0)) P.ChangeLength = 1;
 
 		if (!GetInputParameter2(dat, dat2, "Check time between detection and calibration", "%i", (void*)&(P.CheckTimeDetToCalibration), 1, 1, 0)) P.CheckTimeDetToCalibration = 0;
 		if (P.CheckTimeDetToCalibration)
@@ -1593,7 +1594,8 @@ void ReadParams(char* ParamFile, char* PreParamFile)
 		}
 		if (P.DoReactETUBeds)
 		{
-			if (!GetInputParameter2(dat, dat2, "Increase in maximum number of ETU beds after calibration point", "%i", (void*)&(P.IncMaxETUBeds), 1, 1, 0)) P.IncMaxETUBeds = 0;
+			if (!GetInputParameter2(dat, dat2, "Initial increase in maximum number of ETU beds after calibration point", "%i", (void*)&(P.initIncMaxETUBeds), 1, 1, 0)) P.initIncMaxETUBeds = 0;
+			if (!GetInputParameter2(dat, dat2, "Final increase in maximum number of ETU beds after calibration point", "%i", (void*)&(P.finalIncMaxETUBeds), 1, 1, 0)) P.finalIncMaxETUBeds = 0;
 			if (!GetInputParameter2(dat, dat2, "Time between increases in maximum number of ETU beds after calibration point", "%i", (void*)&(P.TimeNextIncMaxETUBeds), 1, 1, 0)) P.TimeNextIncMaxETUBeds = 30;
 		}
 		if (!GetInputParameter2(dat, dat2, "Relative proportion of care seeking due to hh intervention after calibration point", "%lf", (void*)&P.relPropSeekCarePostCalIntervention, 1, 1, 0)) P.relPropSeekCarePostCalIntervention = 1;
