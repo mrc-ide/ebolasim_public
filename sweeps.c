@@ -103,36 +103,47 @@ void RunModel(int run) //added run number as parameter
 				}
 			}
 		}
-		if (P.DoStopSimDC && P.StopTimeSet && (ns == P.ChangeDay) && !P.UpdateIntervention)
+		//if (P.DoStopSimDC && P.StopTimeSet && (ns == P.ChangeDay) && !P.UpdateIntervention)
+		if (P.DoStopSimDC && P.StopTimeSet && (ns > P.ChangeDay) && (ns <= (P.ChangeDay + P.ChangeLength)))
 		{
 			if (P.DoReactETUBeds)
 			{
-				P.MaxNumETUBeds = P.MaxNumETUBeds + P.IncMaxETUBeds;
-				P.ChangeDayBeds = ns + P.TimeNextIncMaxETUBeds;
+				//if this is the first time we are doing this, add 
+				if (!P.UpdateIntervention)
+				{
+					P.MaxNumETUBeds += P.IncMaxETUBeds;
+					P.ChangeDayBeds = ns + P.TimeNextIncMaxETUBeds;
+					P.IncMaxETUBeds += (int)ceil(((double)(P.finalIncMaxETUBeds - P.initIncMaxETUBeds)) / (double)P.ChangeLength);
+				}
+				//if we've updated the beds once already, but don't need to add more yet, just update the number of beds that will be added next this
+				else
+				{
+					P.IncMaxETUBeds += (int)ceil(((double)(P.finalIncMaxETUBeds - P.initIncMaxETUBeds)) / (double)P.ChangeLength);
+				}
 			}
 			if (P.relPropSafeFuneralPostCal)//
 			{
-				P.ProportionSafeFuneral *= P.relPropSafeFuneralPostCal;
+				P.ProportionSafeFuneral += (P.ProportionSafeFuneralInit * (P.relPropSafeFuneralPostCal - 1)) / (double)P.ChangeLength;
 			}
 			if (P.relPropContactsLostPostCal)//
 			{
-				P.propContactLost *= P.relPropContactsLostPostCal;
+				P.propContactLost += (P.propContactLostInit * (P.relPropContactsLostPostCal - 1)) / (double)P.ChangeLength;
 			}
 			if (P.relPropContactsTracedPostCal)//
 			{
-				P.propContactTraced *= P.relPropContactsTracedPostCal;
+				P.propContactTraced += (P.propContactTracedInit * (P.relPropContactsTracedPostCal - 1)) / (double)P.ChangeLength;
 			}
 			if (P.relPropCommDeathDetPostCal)//
 			{
-				P.PropUndetectedCommunityCasesDetectedAtDeath *= P.relPropCommDeathDetPostCal;
+				P.PropUndetectedCommunityCasesDetectedAtDeath += (P.PropUndetectedCommunityCasesDetectedAtDeathInit * (P.relPropCommDeathDetPostCal - 1)) / (double)P.ChangeLength;
 			}
 			if (P.newPropCommDetectionPostCal)//
 			{
-				P.ProbDetectCommunity *=P.newPropCommDetectionPostCal;
+				P.ProbDetectCommunity += (P.initProbDetectCommunity * (P.newPropCommDetectionPostCal - 1)) / (double)P.ChangeLength;
 			}
 			if (P.relPropHospDetPostCal)//
 			{
-				P.ProbDetectHosp *= P.relPropHospDetPostCal;
+				P.ProbDetectHosp += (P.initProbDetectHosp * (P.relPropHospDetPostCal - 1)) / (double)P.ChangeLength;
 			}
 			//Don't think I need these. The intervention will be done in DoCase, so can use UpdateIntervention == 1 as condition for starting, which already resets each run. Then use UpdateIntervention to test which value to use
 			/*if (P.RelDelayHospPostCal)
@@ -143,7 +154,10 @@ void RunModel(int run) //added run number as parameter
 			//{
 			//	P.PropHospSeek *= P.relPropSeekCarePostCalIntervention;// P.PropSeekCarePostCal;
 			//}
-			P.UpdateIntervention = 1;
+			if (!P.UpdateIntervention)
+			{
+				P.UpdateIntervention = 1;
+			}
 		}
 		//add more beds at subsequent times
 		if(P.DoReactETUBeds && P.UpdateIntervention && (ns == P.ChangeDayBeds))
@@ -276,22 +290,22 @@ void RunModel(int run) //added run number as parameter
 						P.VaccNewCoursesBoostStartTime += P.VaccNewCoursesDelay;
 
 					}
-					else if (t > P.VaccNewCoursesStartTime)
-					{
-						if ((P.VaccNewCoursesStartTime - P.VaccNewCoursesInitDelay) < 0)
-						{
-							vaccUsed = 0;
+					//else if (t > P.VaccNewCoursesStartTime)
+					//{
+					//	if ((P.VaccNewCoursesStartTime - P.VaccNewCoursesInitDelay) < 0)
+					//	{
+					//		vaccUsed = 0;
 
-						}
-						else
-						{
-							vaccUsed = ((TimeSeries[(int)(P.VaccNewCoursesStartTime)].cumV + TimeSeries[(int)(P.VaccNewCoursesStartTime)].cumVG) - (TimeSeries[(int)(P.VaccNewCoursesStartTime - P.VaccNewCoursesInitDelay)].cumV + TimeSeries[(int)(P.VaccNewCoursesStartTime - P.VaccNewCoursesInitDelay)].cumVG));
+					//	}
+					//	else
+					//	{
+					//		vaccUsed = ((TimeSeries[(int)(P.VaccNewCoursesStartTime)].cumV + TimeSeries[(int)(P.VaccNewCoursesStartTime)].cumVG) - (TimeSeries[(int)(P.VaccNewCoursesStartTime - P.VaccNewCoursesInitDelay)].cumV + TimeSeries[(int)(P.VaccNewCoursesStartTime - P.VaccNewCoursesInitDelay)].cumVG));
 
-						}
-						//vaccUsed = ((TimeSeries[(int)(P.VaccNewCoursesStartTime)].cumV + TimeSeries[(int)(P.VaccNewCoursesStartTime)].cumVG) - (TimeSeries[(int)(P.VaccNewCoursesStartTime-P.VaccNewCoursesInitDelay)].cumV + TimeSeries[(int)(P.VaccNewCoursesStartTime-P.VaccNewCoursesInitDelay)].cumVG));
-						P.VaccMaxCourses += min(P.VaccNewCoursesInitBulk, vaccUsed);
-						P.VaccNewCoursesStartTime += P.VaccNewCoursesInitDelay;
-					}
+					//	}
+					//	//vaccUsed = ((TimeSeries[(int)(P.VaccNewCoursesStartTime)].cumV + TimeSeries[(int)(P.VaccNewCoursesStartTime)].cumVG) - (TimeSeries[(int)(P.VaccNewCoursesStartTime-P.VaccNewCoursesInitDelay)].cumV + TimeSeries[(int)(P.VaccNewCoursesStartTime-P.VaccNewCoursesInitDelay)].cumVG));
+					//	P.VaccMaxCourses += min(P.VaccNewCoursesInitBulk, vaccUsed);
+					//	P.VaccNewCoursesStartTime += P.VaccNewCoursesInitDelay;
+					//}
 				}
 			}
 			cI = ((double)(State.S)) / ((double)P.N);

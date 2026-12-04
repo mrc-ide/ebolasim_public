@@ -347,6 +347,7 @@ void InitModel(int run) //passing run number so we can save run number in the in
 	P.ChangeDayBeds = P.NumSamples;
 	P.StopTimeSet = 0;
 	P.UpdateIntervention = 0;
+	P.IncMaxETUBeds = P.initIncMaxETUBeds;
 	P.MaxNumETUBeds = P.InitMaxNumETUBeds;
 	P.ProportionSafeFuneral = P.ProportionSafeFuneralInit;
 	P.propContactTraced = P.propContactTracedInit;

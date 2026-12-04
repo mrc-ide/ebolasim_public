@@ -444,7 +444,7 @@ void RecordSample(double t, int n, int run)
 			if ((P.VaccNewCoursesStartTime >= 1e10) & (P.UpdateIntervention == 1))
 			{
 				P.VaccNewCoursesStartTime = t + P.VaccNewCoursesStartTimeBase - P.NumDaysPostCalChange;
-				P.VaccNewCoursesBoostStartTime = t + P.VaccNewCoursesBoostStartTimeBase - P.NumDaysPostCalChange;
+				P.VaccNewCoursesBoostStartTime = t + P.VaccNewCoursesBoostStartTimeBase - P.NumDaysPostCalChange + P.VaccNewCoursesDelay;
 			}
 			if (P.SocDistTimeStart >= 1e10) P.SocDistTimeStart = t + P.SocDistTimeStartBase;
 			if (P.PlaceCloseTimeStart >= 1e10) P.PlaceCloseTimeStart = t + P.PlaceCloseTimeStartBase;
