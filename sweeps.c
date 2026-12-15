@@ -165,11 +165,6 @@ void RunModel(int run) //added run number as parameter
  			P.MaxNumETUBeds = P.MaxNumETUBeds + P.IncMaxETUBeds;
 			P.ChangeDayBeds += P.TimeNextIncMaxETUBeds;
 		}
-		if ((P.DoRingVaccination || P.DoGeoVaccination) && P.UpdateIntervention && (ns == (int) P.VaccTimeStart))
-		{
-			P.ProbEstablishRing = P.ProbEstablishRingScale;
-			P.VaccProp = P.VaccPropChange;
-		}
 
 		fprintf(stderr, "\r    t=%lg   %i    %i|%i    %i     %i   %i (%lg %lg %lg)   %lg    ", t, State.S, State.L, State.I, State.R, State.D, State.cumD, State.cumT, State.cumV, State.cumVG, sqrt(State.maxRad2) / 1000); //added State.cumVG
 		for (j = 0; ((j < P.UpdatesPerSample) && (!InterruptRun) && (continueEvents)); j++)

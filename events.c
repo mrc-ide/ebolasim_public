@@ -683,8 +683,9 @@ void DoDetectedCase(int ai, double t, unsigned short int ts, int tn)
 				}
 			}
 
-			if ((State.cumV < P.VaccMaxCourses) && (t >= P.VaccTimeStart) && (Hosts[ai].vacc_accept < P.ProbEstablishRing))
+			if (((State.cumV + State.cumVG) < P.VaccMaxCourses) && (t >= P.VaccTimeStart) && (Hosts[ai].vacc_accept < P.ProbEstablishRing))
 			{
+				StateT[tn].cumVI++; //increment number of vaccine index cases
 				//set current ring to 1
 				currentRing = 1;
 				//first set counting variable to zero, then add household members
