@@ -34,7 +34,7 @@ void InitModel(int run) //passing run number so we can save run number in the in
 	State.S = P.N;
 	State.L = State.I = State.R = 0;
 	State.cumI = State.cumR = State.cumC = State.cumFC = State.cumFI = State.cumETU = State.cumH = State.cumCT = State.cumCC = State.cumTC = State.cumD = State.cumDC = State.trigDC = State.cumSDB = State.cumDD
-		= State.cumInf_h = State.cumInf_n = State.cumInf_s = State.cumHQ
+		= State.cumInf_h = State.cumInf_n = State.cumInf_s = State.cumHQ = State.cumVI
 		= State.cumAC = State.cumAH = State.cumAA = State.cumACS
 		= State.cumAPC = State.cumAPA = State.cumAPCS = 0;
 	State.cumT = State.cumUT = State.cumTP = State.cumV = State.sumRad2 = State.maxRad2 = State.cumV_daily = State.cumVG = 0; //added State.cumVG
@@ -96,7 +96,7 @@ void InitModel(int run) //passing run number so we can save run number in the in
 		StateT[j].L = StateT[j].I = StateT[j].R = 0;
 		StateT[j].cumI = StateT[j].cumR = StateT[j].cumC = StateT[j].cumFC = StateT[j].cumFI = StateT[j].cumETU = StateT[j].cumH = StateT[j].cumCT = StateT[j].cumCC = StateT[j].cumTC = StateT[j].cumD = StateT[j].cumDC = StateT[j].cumDD = StateT[j].cumSDB = 0; //added setting funeral infections cumFI to zero: ggilani 24/10/14
 		StateT[j].cumInf_h = StateT[j].cumInf_n = StateT[j].cumInf_s = StateT[j].cumHQ = StateT[j].cumAC = StateT[j].cumACS = StateT[j].cumAH = StateT[j].cumAA = StateT[j].cumAPC = StateT[j].cumAPA = StateT[j].cumAPCS = 0;
-		StateT[j].cumT = StateT[j].cumUT = StateT[j].cumTP = StateT[j].cumV = StateT[j].sumRad2 = StateT[j].maxRad2 = StateT[j].cumV_daily = 0;
+		StateT[j].cumT = StateT[j].cumUT = StateT[j].cumTP = StateT[j].cumV = StateT[j].cumVI = StateT[j].sumRad2 = StateT[j].maxRad2 = StateT[j].cumV_daily = 0;
 		StateT[j].nringvacc_queue = StateT[j].nvacc_queue = StateT[j].vacc_cum = StateT[j].ngeovacc_queue = StateT[j].ringvacc_cum = StateT[j].geovacc_cum =  StateT[j].ringvacc_ind = StateT[j].geovacc_ind = StateT[j].vacc_ind = 0; //reset ring and geo vaccination variables, 21/08/19
 		for (i = 0; i < NUM_AGE_GROUPS; i++) StateT[j].cumCa[i] = StateT[j].cumIa[i] = StateT[j].cumDa[i] = StateT[j].cumDCa[i] = StateT[j].cumETUa[i] = StateT[j].cumHa[i] = StateT[j].cumVa[i] = 0; //adding det cases, hosp, vacc by age: ggilani 22/02/22
 		for (i = 0; i < P.EvolResistNumTypes; i++) StateT[j].cumC_resist[i] = StateT[j].cumI_resist[i] = StateT[j].cumT_resist[i] = 0;

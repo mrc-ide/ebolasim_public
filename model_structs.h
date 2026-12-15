@@ -51,7 +51,7 @@ typedef struct POPVAR {
   int NumPlacesClosed[NUM_PLACE_TYPES],n_mvacc,mvacc_cum;
   int NumBeds,NumBeds_adunits[MAX_ADUNITS];
   float *cell_inf;
-  double sumRad2,maxRad2,cumT,cumV,cumVG,cumUT,cumTP,cumV_daily,cumVG_daily; //added cumVG, cumVG_daily
+  double sumRad2,maxRad2,cumT,cumV,cumVG,cumUT,cumTP,cumV_daily,cumVG_daily,cumVI; //added cumVG, cumVG_daily
   int *CellMemberArray,*CellSuscMemberArray;
   int **InvAgeDist; 
   int *mvacc_queue;
@@ -69,7 +69,7 @@ typedef struct POPVAR {
 } popvar;
 
 typedef struct RESULTS {
-  double t,S,L,I,R,D,incC,incTC,incFC,incL,incI,incR,incD,incFI,incDC,incDD,incSDB; //added incFI to monitor incidence of infections from funeral transmission: ggilani 24/10/14, added incidence of detected cases: 08/03/2017
+  double t,S,L,I,R,D,incC,incTC,incFC,incL,incI,incR,incD,incFI,incDC,incDD,incSDB,incVI; //added incFI to monitor incidence of infections from funeral transmission: ggilani 24/10/14, added incidence of detected cases: 08/03/2017
   double ETU,incETU,incH; //added total hospitalisation and incidence of hospitalisation: ggilani 28/10/14
   double CT,incCT,CC,incCC; //added total numbers being contact traced and incidence of contact tracing: ggilani 15/06/17
   double nBeds; //number of beds available on any given day: ggilani 12/04/22

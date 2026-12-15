@@ -10,7 +10,7 @@
 
 void RecordSample(double t, int n, int run)
 {
-	int i, j, k, S, L, I, R, D, cumC, cumTC, cumI, cumR, cumD, cumDC, cumDD, cumSDB, cumFC, cumFI; //added cumulative funeral infections: ggilani 24/10/14
+	int i, j, k, S, L, I, R, D, cumC, cumTC, cumI, cumR, cumD, cumDC, cumDD, cumSDB, cumFC, cumFI, cumVI; //added cumulative funeral infections: ggilani 24/10/14
 	int cumETU; //add number of ETU cases, cumulative ETU cases: ggilani 28/10/14
 	int cumH; //added cumulative number of hospitalisations - ggilani 01/07/24
 	int cumCT; //added cumulative number of contact traced: ggilani 15/06/17
@@ -32,7 +32,7 @@ void RecordSample(double t, int n, int run)
 
 	nsy = DAYS_PER_YEAR / P.SampleStep;
 	ts = (unsigned short int) (P.TimeStepsPerDay * t);
-	S = L = I = R = D = cumI = cumC = cumDC = cumDD = cumSDB = cumTC = cumFC = cumFI = cumHQ = cumAC = cumAA = cumAH = cumACS = cumAPC = cumAPA = cumAPCS = cumD = cumETU = cumH = cumCT = cumCC = 0;
+	S = L = I = R = D = cumI = cumC = cumDC = cumDD = cumSDB = cumTC = cumFC = cumFI = cumHQ = cumAC = cumAA = cumAH = cumACS = cumAPC = cumAPA = cumAPCS = cumD = cumETU = cumH = cumCT = cumVI = cumCC = 0;
 	for (i = 0; i < MAX_COUNTRIES; i++) cumC_country[i] = 0;
 	for (i = 0; i < MAX_ADUNITS; i++) cumC_adunit[i] = cumDC_adunit[i] = cumD_adunit[i] = cumDD_adunit[i] = cumDR_adunit[i] = cumSDB_adunit[i] = cumV_adunit[i] = cumVG_adunit[i] = 0; //added cumulative detected cases, detected deaths, detected recoveries
 #pragma omp parallel for private(i,ct) schedule(static,10000) reduction(+:S,L,I,R,D,cumTC) //added i to private
@@ -72,6 +72,7 @@ void RecordSample(double t, int n, int run)
 		cumD += StateT[j].cumD;
 		cumDD += StateT[j].cumDD;
 		cumSDB += StateT[j].cumSDB;
+		cumVI += StateT[j].cumVI;
 		//add up cumulative country counts: ggilani - 12/11/14
 		for (i = 0; i < MAX_COUNTRIES; i++) cumC_country[i] += StateT[j].cumC_country[i];
 		//add up cumulative adunit counts: ggilani - 12/11/14
@@ -116,6 +117,7 @@ void RecordSample(double t, int n, int run)
 	TimeSeries[n].incAPC = (double)(cumAPC - State.cumAPC);
 	TimeSeries[n].incAPA = (double)(cumAPA - State.cumAPA);
 	TimeSeries[n].incAPCS = (double)(cumAPCS - State.cumAPCS);
+	TimeSeries[n].incVI = (double)(cumVI - State.cumVI);
 	TimeSeries[n].cumT = State.cumT;
 	TimeSeries[n].cumUT = State.cumUT;
 	TimeSeries[n].cumTP = State.cumTP;
@@ -167,6 +169,7 @@ void RecordSample(double t, int n, int run)
 	State.cumAPC = cumAPC;
 	State.cumAPA = cumAPA;
 	State.cumAPCS = cumAPCS;
+	State.cumVI = cumVI;
 	//update cumulative cases per country
 	for (i = 0; i < MAX_COUNTRIES; i++) State.cumC_country[i] = cumC_country[i];
 	//update overall state variable for cumulative cases per adunit
@@ -368,6 +371,8 @@ void RecordSample(double t, int n, int run)
 				if ((P.VaccTimeStart >= 1e10) & (P.UpdateIntervention == 1))
 				{
 					P.VaccTimeStart = t + P.VaccTimeStartBase - P.NumDaysPostCalChange;
+					P.ProbEstablishRing = P.ProbEstablishRingScale;
+					P.VaccProp = P.VaccPropChange;
 				}
 				if ((P.VaccNewCoursesStartTime >= 1e10) & (P.UpdateIntervention == 1))
 				{
@@ -1299,14 +1304,14 @@ void SaveResults(void)
 
 	sprintf(outname, "%s.csv", OutFile);
 	if (!(dat = fopen(outname, "w"))) ERR_CRITICAL("Unable to open output file\n");
-	fprintf(dat, "t,S,L,I,R,D,incI,incR,incFC,incFI,incC,incDC,incD,incDD,incSDB,incTC,incETU,incH,incCT,incCC,cumT,cumTP,cumV,capV,cumVG,capVG,nBeds,Extinct,Detected,rmsRad,maxRad\n");//\t\t%lg\t%lg\t%lg\n",P.R0household,P.R0places,P.R0spatial);
+	fprintf(dat, "t,S,L,I,R,D,incI,incR,incFC,incFI,incC,incDC,incD,incDD,incSDB,incTC,incETU,incH,incCT,incCC,cumT,cumTP,incVI,cumV,capV,cumVG,capVG,nBeds,Extinct,Detected,rmsRad,maxRad\n");//\t\t%lg\t%lg\t%lg\n",P.R0household,P.R0places,P.R0spatial);
 	for (i = 0; i < min(P.NumSamples, P.StopDay); i++)
 	{
-		fprintf(dat, "%lg,%lf,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg\n",
+		fprintf(dat, "%lg,%lf,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg,%lg\n",
 			TimeSeries[i].t, TimeSeries[i].S, TimeSeries[i].L, TimeSeries[i].I,
 			TimeSeries[i].R, TimeSeries[i].D, TimeSeries[i].incI,
 			TimeSeries[i].incR, TimeSeries[i].incFC, TimeSeries[i].incFI, TimeSeries[i].incC, TimeSeries[i].incDC, TimeSeries[i].incD, TimeSeries[i].incDD, TimeSeries[i].incSDB, TimeSeries[i].incTC, TimeSeries[i].incETU, TimeSeries[i].incH, TimeSeries[i].incCT, TimeSeries[i].incCC, //added incidence funeral transmissions and hospitalisation
-			TimeSeries[i].cumT, TimeSeries[i].cumTP, TimeSeries[i].cumV, TimeSeries[i].capV, TimeSeries[i].cumVG, TimeSeries[i].capVG, TimeSeries[i].nBeds, TimeSeries[i].extinct, TimeSeries[i].detected, TimeSeries[i].rmsRad, TimeSeries[i].maxRad);
+			TimeSeries[i].cumT, TimeSeries[i].cumTP, TimeSeries[i].incVI, TimeSeries[i].cumV, TimeSeries[i].capV, TimeSeries[i].cumVG, TimeSeries[i].capVG, TimeSeries[i].nBeds, TimeSeries[i].extinct, TimeSeries[i].detected, TimeSeries[i].rmsRad, TimeSeries[i].maxRad);
 	}
 	fclose(dat);
 	if (P.DoControlOutput)
